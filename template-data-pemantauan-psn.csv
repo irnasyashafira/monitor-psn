@@ -1,0 +1,2 @@
+id_kasus,tanggal_kejadian,tanggal_terbit,nama_psn,sektor,provinsi,kabupaten_kota,isu_ham,kelompok_terdampak,aktor_disebut,status_verifikasi,tingkat_urgensi,judul_berita,media,tautan,ringkasan
+"K-001","2026-08-01","2026-08-02","Nama proyek","Infrastruktur","Nama provinsi","Nama kabupaten/kota","Konflik lahan","Warga setempat","Instansi/aktor yang disebut media","Perlu verifikasi","Sedang","Ganti dengan judul artikel","Nama media","https://contoh.id/artikel","Ringkasan singkat temuan dalam artikel."

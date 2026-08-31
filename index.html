@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard Pemantauan Media PSN</title>
+  <meta name="description" content="Dashboard satu-file untuk pemantauan pemberitaan dan kasus PSN." />
+  <style>
+    :root {
+      --ink:#102f43; --ink2:#173f57; --orange:#f97316; --paper:#f3f1eb;
+      --white:#fff; --line:#dde3e8; --muted:#64748b; --text:#172033;
+      --red:#b91c1c; --amber:#b45309; --green:#047857; --blue:#0369a1;
+    }
+    *{box-sizing:border-box} html{scroll-behavior:smooth}
+    body{margin:0;background:var(--paper);color:var(--text);font:14px/1.55 Arial,Helvetica,sans-serif}
+    button,input,select{font:inherit} button{cursor:pointer} a{color:inherit}
+    .shell{width:min(1500px,calc(100% - 32px));margin:auto}
+    header{background:var(--ink);color:#fff;border-bottom:1px solid rgba(255,255,255,.1)}
+    .head{padding:28px 0 24px;display:flex;justify-content:space-between;gap:32px;align-items:flex-start}
+    .eyebrow{display:flex;gap:10px;align-items:center;margin-bottom:10px;color:#d9edf7;font-size:12px;font-weight:700}
+    .eyebrow b{background:var(--orange);color:#fff;border-radius:999px;padding:5px 10px;font-size:10px;letter-spacing:.16em}
+    h1,h2,h3{font-family:Georgia,"Times New Roman",serif;margin:0;color:inherit}
+    h1{font-size:clamp(30px,4vw,50px);line-height:1.05;letter-spacing:-.03em}
+    .subtitle{max-width:720px;margin:12px 0 0;color:#d9edf7;font-size:15px}
+    .actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+    .btn{border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--text);padding:9px 13px;font-weight:800;display:inline-flex;gap:7px;align-items:center;text-decoration:none}
+    .btn:hover{border-color:#9aa7b5}.btn.primary{border-color:var(--orange);background:var(--orange);color:#fff}.btn.ghost{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.22);color:#fff}
+    .meta{margin-top:11px;text-align:right;color:#d9edf7;font-size:12px}.pill{display:inline-flex;border:1px solid;padding:3px 8px;border-radius:999px;font-size:10px;font-weight:900;letter-spacing:.05em}.pill.demo{border-color:#fcd34d;color:#fde68a}.pill.live{border-color:#6ee7b7;color:#a7f3d0}
+    .method{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:16px 0;border-top:1px solid rgba(255,255,255,.1);color:#d9edf7;font-size:12px}.method span{color:#fb923c;margin-right:6px}
+    .notice{background:#fffbeb;border-bottom:1px solid #fde68a;color:#78350f;padding:11px 0}.notice strong{font-weight:900}
+    main{padding:28px 0}.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.stat{position:relative;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px}.stat:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--accent)}.stat label{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.13em;font-weight:900}.stat b{display:block;margin-top:7px;font:600 34px Georgia,serif;color:#111827}.stat small{color:var(--muted)}
+    .card{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 1px 0 rgba(15,23,42,.02)}
+    .filter-card{margin-top:16px;padding:18px}.section-kicker{color:#c2410c;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.16em}.filter-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:15px}.filter-head h2{font-size:21px;margin-top:2px}.filter-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .filters{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:10px}.field{display:grid;gap:5px;min-width:0}.field label{font-size:10px;color:var(--muted);font-weight:900;text-transform:uppercase;letter-spacing:.11em}.input,.select{width:100%;height:40px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text);padding:0 11px;outline:none}.input:focus,.select:focus{border-color:#64748b;box-shadow:0 0 0 3px rgba(100,116,139,.12)}
+    .periods{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:15px;padding-top:14px;border-top:1px solid #edf0f2}.periods label{font-size:10px;color:var(--muted);font-weight:900;text-transform:uppercase;letter-spacing:.11em;margin-right:4px}.chip{border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--muted);padding:6px 11px;font-size:11px;font-weight:800}.chip.active{background:var(--ink2);border-color:var(--ink2);color:#fff}
+    .layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(330px,.85fr);gap:16px;margin-top:16px;align-items:start}.table-card{overflow:hidden}.card-head{padding:16px 18px;border-bottom:1px solid #edf0f2;display:flex;justify-content:space-between;align-items:flex-end;gap:14px}.card-head h2{font-size:20px;margin-top:2px}.count{color:var(--muted);font-size:12px}
+    .table-scroll{overflow:auto}table{width:100%;border-collapse:collapse;min-width:880px}th{background:#f8fafc;color:#64748b;text-align:left;font-size:11px;padding:11px 12px;border-bottom:1px solid var(--line)}td{padding:13px 12px;border-bottom:1px solid #eef1f3;vertical-align:top}tbody tr:hover{background:#fffaf5}.date{font-weight:800}.caseid{font:10px ui-monospace,monospace;color:#94a3b8;margin-top:4px}.project{font-weight:800;line-height:1.35}.sub{font-size:12px;color:var(--muted);margin-top:4px}.micro{font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:.07em;font-weight:800;margin-top:5px}.title{font-weight:800;color:#174b68;text-decoration:none;line-height:1.4}.title:hover{color:#c2410c;text-decoration:underline}.media{font-size:11px;color:#c2410c;font-weight:900;margin-top:5px}.summary{font-size:11px;color:var(--muted);margin-top:7px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .tag{display:inline-flex;border:1px solid;border-radius:999px;padding:4px 8px;font-size:10px;font-weight:900;line-height:1}.critical{background:#fef2f2;border-color:#fecaca;color:var(--red)}.high{background:#fff7ed;border-color:#fed7aa;color:#c2410c}.medium{background:#fffbeb;border-color:#fde68a;color:var(--amber)}.low{background:#f8fafc;border-color:#e2e8f0;color:#64748b}.verified{background:#ecfdf5;border-color:#a7f3d0;color:var(--green)}.review{background:#fffbeb;border-color:#fde68a;color:var(--amber)}.early{background:#f0f9ff;border-color:#bae6fd;color:var(--blue)}
+    .empty{padding:80px 20px;text-align:center;color:var(--muted)}.pager{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}.pager button:disabled{opacity:.4;cursor:not-allowed}
+    aside{display:grid;gap:16px}.viz{padding:17px}.viz h2{font-size:18px;margin-top:2px}.chart{height:220px;margin-top:12px}.chart svg{width:100%;height:100%;overflow:visible}.axis{fill:#64748b;font-size:9px}.gridline{stroke:#e2e8f0;stroke-dasharray:3 3}.legend{display:flex;gap:16px;border-top:1px solid #edf0f2;padding-top:10px;color:var(--muted);font-size:10px;font-weight:800}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.bars{display:grid;gap:10px;margin-top:16px}.bar-row{display:grid;grid-template-columns:minmax(90px,1.1fr) 2fr 24px;gap:8px;align-items:center;font-size:11px}.bar-row label{font-weight:800;color:#475569;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.track{height:8px;border-radius:99px;background:#f1f5f9;overflow:hidden}.fill{height:100%;border-radius:99px;background:#c2410c}.rank-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.rank{padding:17px}.rank h3{font-size:17px;margin-top:2px}.rank ol{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}.rank li{display:grid;grid-template-columns:22px minmax(0,1fr) 22px;gap:8px;align-items:center;font-size:11px}.rank li i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff7ed;color:#c2410c;font-style:normal;font-weight:900}.rank li span{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rank li b{font:11px ui-monospace,monospace;color:var(--muted);text-align:right}
+    footer{margin-top:18px;padding:18px 0;border-top:1px solid #cbd5e1;color:var(--muted);font-size:11px}.mobile-list{display:none}
+    @media(max-width:1120px){.stats{grid-template-columns:repeat(3,1fr)}.filters{grid-template-columns:repeat(3,1fr)}.filters .search{grid-column:span 2}.layout{grid-template-columns:1fr}aside{grid-template-columns:1fr 1fr}.rank-grid{grid-column:1/-1}}
+    @media(max-width:740px){.shell{width:min(100% - 22px,1500px)}.head{flex-direction:column}.actions{justify-content:flex-start}.meta{text-align:left}.method{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.filters{grid-template-columns:1fr 1fr}.filters .search{grid-column:1/-1}.filter-head{align-items:flex-start;flex-direction:column}aside{grid-template-columns:1fr}.rank-grid{grid-template-columns:1fr}.table-scroll{display:none}.mobile-list{display:block}.article{padding:15px;border-bottom:1px solid #edf0f2}.article h3{font-family:Arial,sans-serif;font-size:14px;margin-top:5px}.article .top{display:flex;justify-content:space-between;gap:10px}.article .headline{font-weight:800;margin-top:11px}.article .bottom{display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:11px}.card-head{align-items:flex-start;flex-direction:column}}
+    @media(max-width:480px){.stats{grid-template-columns:1fr}.filters{grid-template-columns:1fr}.filters .search{grid-column:auto}.actions .btn{flex:1;justify-content:center}.periods{align-items:flex-start}.head{padding-top:22px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="shell head">
+      <div>
+        <div class="eyebrow"><b>PSN WATCH</b><span>Pemantauan media &amp; dampak HAM</span></div>
+        <h1>Dashboard Pemantauan Media PSN</h1>
+        <p class="subtitle">Membaca pola pemberitaan, kasus unik, lokasi, dan isu hak asasi manusia dalam pelaksanaan Proyek Strategis Nasional.</p>
+      </div>
+      <div>
+        <div class="actions">
+          <button class="btn ghost" id="templateBtn">▣ Unduh template</button>
+          <button class="btn primary" id="importBtn">↑ Impor CSV</button>
+          <input hidden id="fileInput" type="file" accept=".csv,text/csv" />
+        </div>
+        <div class="meta"><span class="pill demo" id="modePill">MODE DEMONSTRASI</span> &nbsp; Data terbaru: <b id="latestDate">—</b></div>
+      </div>
+    </div>
+    <div class="shell method">
+      <div><span>●</span>Satu baris CSV = satu artikel media</div>
+      <div><span>●</span>Artikel dengan ID sama = satu kasus unik</div>
+      <div><span>●</span>Status verifikasi dikodekan peneliti</div>
+    </div>
+  </header>
+  <div class="notice" id="notice"><div class="shell"><strong>Semua entri adalah data fiktif untuk demonstrasi.</strong> Ganti dengan CSV pemantauanmu.</div></div>
+
+  <main class="shell">
+    <section class="stats">
+      <div class="stat" style="--accent:#f97316"><label>Pemberitaan</label><b id="statCoverage">0</b><small>Baris media sesuai filter</small></div>
+      <div class="stat" style="--accent:#1d536e"><label>Kasus unik</label><b id="statCases">0</b><small>Dihitung dari ID kasus</small></div>
+      <div class="stat" style="--accent:#0d9488"><label>PSN dipantau</label><b id="statProjects">0</b><small>Nama proyek berbeda</small></div>
+      <div class="stat" style="--accent:#7c3aed"><label>Provinsi</label><b id="statProvinces">0</b><small>Wilayah dalam hasil aktif</small></div>
+      <div class="stat" style="--accent:#dc2626"><label>Urgensi tinggi</label><b id="statUrgent">0</b><small>Kasus tinggi atau kritis</small></div>
+    </section>
+
+    <section class="card filter-card">
+      <div class="filter-head">
+        <div><div class="section-kicker">Ruang kerja</div><h2>Saring pemberitaan</h2></div>
+        <div class="filter-actions"><button class="btn" id="exportBtn">↓ Ekspor hasil</button><button class="btn" id="resetBtn">× Reset filter</button><button class="btn" id="demoBtn" hidden>↻ Pulihkan demo</button></div>
+      </div>
+      <div class="filters">
+        <div class="field search"><label>Pencarian</label><input class="input" id="search" placeholder="Cari proyek, lokasi, judul, media…" /></div>
+        <div class="field"><label>Provinsi</label><select class="select" id="province"><option value="all">Semua</option></select></div>
+        <div class="field"><label>Sektor</label><select class="select" id="sector"><option value="all">Semua</option></select></div>
+        <div class="field"><label>Isu HAM</label><select class="select" id="issue"><option value="all">Semua</option></select></div>
+        <div class="field"><label>Verifikasi</label><select class="select" id="verification"><option value="all">Semua</option></select></div>
+      </div>
+      <div class="periods"><label>Periode dari data terbaru</label><button class="chip active" data-days="all">Semua waktu</button><button class="chip" data-days="30">30 hari</button><button class="chip" data-days="90">90 hari</button><button class="chip" data-days="365">1 tahun</button></div>
+    </section>
+
+    <div class="layout">
+      <section class="card table-card">
+        <div class="card-head"><div><div class="section-kicker">Arsip media</div><h2>Pemberitaan terpantau</h2></div><div class="count" id="resultCount">0 artikel · 0 kasus unik</div></div>
+        <div class="table-scroll"><table><thead><tr><th>Tanggal</th><th>PSN &amp; lokasi</th><th>Isu</th><th>Pemberitaan</th><th>Verifikasi</th></tr></thead><tbody id="tableBody"></tbody></table></div>
+        <div class="mobile-list" id="mobileList"></div>
+        <div class="empty" id="empty" hidden>Tidak ada data yang cocok dengan filter.</div>
+        <div class="pager"><button class="btn" id="prevBtn">Sebelumnya</button><span class="count" id="pageLabel">Halaman 1 dari 1</span><button class="btn" id="nextBtn">Berikutnya</button></div>
+      </section>
+
+      <aside>
+        <section class="card viz"><div class="section-kicker">Intensitas</div><h2>Tren bulanan</h2><div class="chart" id="trendChart"></div><div class="legend"><span><i style="background:#f97316"></i>Pemberitaan</span><span><i style="background:#173a52"></i>Kasus unik</span></div></section>
+        <section class="card viz"><div class="section-kicker">Pola isu</div><h2>Isu HAM paling sering muncul</h2><div class="bars" id="issueBars"></div></section>
+        <div class="rank-grid">
+          <section class="card rank"><div class="section-kicker">Wilayah teratas</div><h3>Sebaran provinsi</h3><ol id="provinceRank"></ol></section>
+          <section class="card rank"><div class="section-kicker">Sumber teratas</div><h3>Media terpantau</h3><ol id="mediaRank"></ol></section>
+        </div>
+      </aside>
+    </div>
+    <footer><strong>Catatan metodologis:</strong> jumlah pemberitaan dan kasus unik dipisahkan agar satu peristiwa yang diliput banyak media tidak dibaca sebagai banyak kasus. Klasifikasi isu, urgensi, dan verifikasi memerlukan penilaian peneliti.</footer>
+  </main>
+
+  <script>
+    const DATA_URL = "data.csv"; // Untuk GitHub Pages: taruh data.csv di folder yang sama.
+    const STORAGE_KEY = "psn-standalone-data-v1";
+    const PAGE_SIZE = 10;
+    const HEADERS = ["id_kasus","tanggal_kejadian","tanggal_terbit","nama_psn","sektor","provinsi","kabupaten_kota","isu_ham","kelompok_terdampak","aktor_disebut","status_verifikasi","tingkat_urgensi","judul_berita","media","tautan","ringkasan"];
+    const SAMPLE_CSV = `id_kasus,tanggal_kejadian,tanggal_terbit,nama_psn,sektor,provinsi,kabupaten_kota,isu_ham,kelompok_terdampak,aktor_disebut,status_verifikasi,tingkat_urgensi,judul_berita,media,tautan,ringkasan
+"K-DEMO-001","2026-08-20","2026-08-22","Kawasan Pesisir Arunika","Kawasan industri","Kepulauan Riau","Kota Arunika","Konflik lahan","Warga pesisir","Pemerintah daerah; pengelola proyek","Perlu verifikasi","Tinggi","[CONTOH] Warga meminta kejelasan batas lahan proyek pesisir","Media Contoh A","#","Entri fiktif untuk demonstrasi."
+"K-DEMO-001","2026-08-20","2026-08-21","Kawasan Pesisir Arunika","Kawasan industri","Kepulauan Riau","Kota Arunika","Konflik lahan","Warga pesisir","Pemerintah daerah; pengelola proyek","Berita awal","Tinggi","[CONTOH] Dialog lahan kawasan pesisir belum mencapai kesepakatan","Media Contoh B","#","Artikel kedua dari kasus yang sama."
+"K-DEMO-002","2026-08-10","2026-08-12","Sentra Pangan Selatan","Pangan dan pertanian","Papua Selatan","Kabupaten Selatan","Dampak lingkungan","Masyarakat adat; petani lokal","Instansi pusat; kontraktor","Terverifikasi","Kritis","[CONTOH] Pembukaan lahan memicu kekhawatiran atas sumber pangan lokal","Media Contoh C","#","Entri fiktif untuk demonstrasi."
+"K-DEMO-003","2026-07-23","2026-07-25","Energi Panas Bumi Watu Lestari","Energi","Nusa Tenggara Timur","Kabupaten Watu","Partisipasi publik","Masyarakat adat; warga desa","Pemerintah daerah; perusahaan energi","Perlu verifikasi","Sedang","[CONTOH] Warga mempertanyakan proses konsultasi proyek energi","Media Contoh D","#","Entri fiktif untuk demonstrasi."
+"K-DEMO-004","2026-07-04","2026-07-06","Bendungan Tirta Madani","Sumber daya air","Jawa Tengah","Kabupaten Madani","Penggusuran atau relokasi","Petani; pemilik lahan","Balai wilayah sungai; pemerintah daerah","Terverifikasi","Kritis","[CONTOH] Sejumlah keluarga meminta penilaian ulang skema relokasi","Media Contoh B","#","Entri fiktif untuk demonstrasi."
+"K-DEMO-005","2026-06-16","2026-06-18","Jalan Tol Cakrawala","Infrastruktur transportasi","Jawa Barat","Kabupaten Cakrawala","Kompensasi tidak adil","Pemilik lahan; pelaku usaha kecil","Badan usaha jalan tol; pemerintah daerah","Perlu verifikasi","Sedang","[CONTOH] Pemilik lahan mengeluhkan perbedaan nilai ganti rugi","Media Contoh C","#","Entri fiktif untuk demonstrasi."
+"K-DEMO-006","2026-06-02","2026-06-04","Kawasan Industri Nusa Mineral","Kawasan industri","Maluku Utara","Kabupaten Nusa","Hak pekerja","Pekerja kontrak","Perusahaan kawasan; pengawas ketenagakerjaan","Terverifikasi","Tinggi","[CONTOH] Pekerja meminta evaluasi standar keselamatan","Media Contoh F","#","Entri fiktif untuk demonstrasi."
+"K-DEMO-007","2026-05-19","2026-05-21","Kota Baru Nusantara Raya","Perkotaan dan permukiman","Kalimantan Timur","Kabupaten Raya","Akses informasi","Masyarakat lokal","Otorita kawasan; pemerintah daerah","Perlu verifikasi","Sedang","[CONTOH] Warga meminta peta konsesi dibuka","Media Contoh D","#","Entri fiktif untuk demonstrasi."
+"K-DEMO-008","2026-05-01","2026-05-03","Kawasan Pariwisata Teluk Sari","Pariwisata","Nusa Tenggara Barat","Kabupaten Teluk Sari","Hilangnya mata pencaharian","Nelayan; pedagang kecil","Pengelola kawasan; pemerintah daerah","Terverifikasi","Tinggi","[CONTOH] Nelayan khawatir akses ke pesisir terbatas","Media Contoh G","#","Entri fiktif untuk demonstrasi."
+"K-DEMO-009","2026-04-13","2026-04-15","Perkebunan Terpadu Deli Hijau","Pangan dan pertanian","Sumatera Utara","Kabupaten Deli Hijau","Kriminalisasi","Petani; pendamping hukum","Aparat penegak hukum; perusahaan","Perlu verifikasi","Kritis","[CONTOH] Pendamping petani meminta penghentian proses pidana","Media Contoh H","#","Entri fiktif untuk demonstrasi."`;
+
+    const state = {records:[], filtered:[], page:1, period:"all", mode:"demo"};
+    const $ = id => document.getElementById(id);
+    const esc = value => String(value??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+    const safeUrl = value => { try { const u=new URL(value); return /^https?:$/.test(u.protocol)?u.href:""; } catch { return ""; } };
+
+    function parseCsv(text){
+      const rows=[]; let row=[],cell="",quoted=false;
+      for(let i=0;i<text.length;i++){const c=text[i],n=text[i+1];
+        if(c==='"'&&quoted&&n==='"'){cell+='"';i++;}
+        else if(c==='"') quoted=!quoted;
+        else if(c===","&&!quoted){row.push(cell.trim());cell="";}
+        else if((c==="\n"||c==="\r")&&!quoted){if(c==="\r"&&n==="\n")i++;row.push(cell.trim());if(row.some(Boolean))rows.push(row);row=[];cell="";}
+        else cell+=c;
+      }
+      row.push(cell.trim());if(row.some(Boolean))rows.push(row);return rows;
+    }
+    function toRecords(text){
+      const rows=parseCsv(text);if(!rows.length)return[];
+      const headers=rows.shift().map(h=>h.replace(/^\uFEFF/,"").trim().toLowerCase().replace(/[\s-]+/g,"_"));
+      const required=["id_kasus","tanggal_terbit","nama_psn","provinsi","isu_ham","judul_berita","media"];
+      const missing=required.filter(h=>!headers.includes(h));if(missing.length)throw Error("Kolom wajib belum ada: "+missing.join(", "));
+      return rows.map(row=>Object.fromEntries(headers.map((h,i)=>[h,(row[i]||"").trim()]))).filter(r=>r.judul_berita&&r.nama_psn);
+    }
+    function csv(records){return [HEADERS.join(","),...records.map(r=>HEADERS.map(h=>'"'+String(r[h]||"").replace(/"/g,'""')+'"').join(","))].join("\n")}
+    function download(name,text){const blob=new Blob(["\uFEFF",text],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+    function formatDate(value,year=true){const d=new Date(value+"T00:00:00");return isNaN(d)?(value||"—"):d.toLocaleDateString("id-ID",{day:"2-digit",month:"short",...(year?{year:"numeric"}:{})})}
+    const unique = values => [...new Set(values.filter(Boolean))].sort((a,b)=>a.localeCompare(b,"id"));
+    function count(records,key){return records.reduce((a,r)=>(a[r[key]||"Belum dikodekan"]=(a[r[key]||"Belum dikodekan"]||0)+1,a),{})}
+    function top(records,key,n=6){return Object.entries(count(records,key)).sort((a,b)=>b[1]-a[1]).slice(0,n)}
+    function urgency(v){return v==="Kritis"?"critical":v==="Tinggi"?"high":v==="Sedang"?"medium":"low"}
+    function verify(v){return v==="Terverifikasi"?"verified":v==="Perlu verifikasi"?"review":"early"}
+
+    function fillSelect(id,values){const select=$(id);select.innerHTML='<option value="all">Semua</option>'+unique(values).map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("")}
+    function populate(){fillSelect("province",state.records.map(r=>r.provinsi));fillSelect("sector",state.records.map(r=>r.sektor));fillSelect("issue",state.records.map(r=>r.isu_ham));fillSelect("verification",state.records.map(r=>r.status_verifikasi));}
+    function latest(){const dates=state.records.map(r=>new Date(r.tanggal_terbit+"T00:00:00")).filter(d=>!isNaN(d));return dates.length?new Date(Math.max(...dates)):null}
+    function apply(){
+      const q=$("search").value.trim().toLowerCase(),p=$("province").value,s=$("sector").value,i=$("issue").value,v=$("verification").value,l=latest();let cutoff=null;
+      if(l&&state.period!=="all"){cutoff=new Date(l);cutoff.setDate(cutoff.getDate()-Number(state.period));}
+      state.filtered=state.records.filter(r=>{
+        if(p!=="all"&&r.provinsi!==p||s!=="all"&&r.sektor!==s||i!=="all"&&r.isu_ham!==i||v!=="all"&&r.status_verifikasi!==v)return false;
+        if(cutoff&&new Date(r.tanggal_terbit+"T00:00:00")<cutoff)return false;
+        return !q||Object.values(r).some(x=>String(x).toLowerCase().includes(q));
+      }).sort((a,b)=>b.tanggal_terbit.localeCompare(a.tanggal_terbit));state.page=1;render();
+    }
+    function renderStats(){const r=state.filtered,cases=new Set(r.map(x=>x.id_kasus)),urgent=new Set(r.filter(x=>["Tinggi","Kritis"].includes(x.tingkat_urgensi)).map(x=>x.id_kasus));$("statCoverage").textContent=r.length.toLocaleString("id-ID");$("statCases").textContent=cases.size;$("statProjects").textContent=new Set(r.map(x=>x.nama_psn)).size;$("statProvinces").textContent=new Set(r.map(x=>x.provinsi)).size;$("statUrgent").textContent=urgent.size;$("resultCount").textContent=`${r.length} artikel · ${cases.size} kasus unik`;}
+    function renderTable(){
+      const pages=Math.max(1,Math.ceil(state.filtered.length/PAGE_SIZE));if(state.page>pages)state.page=pages;const rows=state.filtered.slice((state.page-1)*PAGE_SIZE,state.page*PAGE_SIZE);
+      $("empty").hidden=rows.length>0;$("pageLabel").textContent=`Halaman ${state.page} dari ${pages}`;$("prevBtn").disabled=state.page<=1;$("nextBtn").disabled=state.page>=pages;
+      $("tableBody").innerHTML=rows.map(r=>{const u=safeUrl(r.tautan),headline=u?`<a class="title" href="${esc(u)}" target="_blank" rel="noreferrer">${esc(r.judul_berita)} ↗</a>`:`<div class="title" style="color:#334155">${esc(r.judul_berita)}</div>`;return `<tr><td><div class="date">${formatDate(r.tanggal_terbit,false)}</div><div class="caseid">${esc(r.id_kasus)}</div></td><td><div class="project">${esc(r.nama_psn)}</div><div class="sub">${esc(r.kabupaten_kota?r.kabupaten_kota+", ":"")}${esc(r.provinsi)}</div><div class="micro">${esc(r.sektor)}</div></td><td><div class="project">${esc(r.isu_ham)}</div><span class="tag ${urgency(r.tingkat_urgensi)}" style="margin-top:7px">${esc(r.tingkat_urgensi||"Belum dinilai")}</span></td><td>${headline}<div class="media">${esc(r.media)}</div><div class="summary">${esc(r.ringkasan)}</div></td><td><span class="tag ${verify(r.status_verifikasi)}">${esc(r.status_verifikasi||"Belum dikodekan")}</span></td></tr>`}).join("");
+      $("mobileList").innerHTML=rows.map(r=>{const u=safeUrl(r.tautan);return `<article class="article"><div class="top"><div><div class="caseid">${esc(r.id_kasus)} · ${formatDate(r.tanggal_terbit)}</div><h3>${esc(r.nama_psn)}</h3><div class="sub">${esc(r.kabupaten_kota?r.kabupaten_kota+", ":"")}${esc(r.provinsi)}</div></div><span class="tag ${urgency(r.tingkat_urgensi)}">${esc(r.tingkat_urgensi)}</span></div><div class="micro" style="color:#c2410c">${esc(r.isu_ham)}</div><div class="headline">${esc(r.judul_berita)}</div><div class="bottom"><b>${esc(r.media)}</b>${u?`<a href="${esc(u)}" target="_blank" rel="noreferrer">Buka sumber ↗</a>`:""}</div></article>`}).join("");
+    }
+    function trendData(){const map=new Map();state.filtered.forEach(r=>{const k=r.tanggal_terbit.slice(0,7);if(!/^\d{4}-\d{2}$/.test(k))return;const x=map.get(k)||{news:0,cases:new Set};x.news++;x.cases.add(r.id_kasus);map.set(k,x)});return [...map].sort((a,b)=>a[0].localeCompare(b[0])).slice(-10).map(([k,x])=>({k,news:x.news,cases:x.cases.size}))}
+    function renderTrend(){const d=trendData(),w=440,h=180,p={l:28,r:10,t:12,b:28},max=Math.max(1,...d.flatMap(x=>[x.news,x.cases])),x=n=>d.length<2?w/2:p.l+n*(w-p.l-p.r)/(d.length-1),y=v=>h-p.b-v*(h-p.t-p.b)/max;const line=key=>d.map((v,n)=>(n?"L":"M")+x(n)+","+y(v[key])).join(" ");const labels=d.map((v,n)=>`<text class="axis" x="${x(n)}" y="${h-7}" text-anchor="middle">${new Date(v.k+"-01T00:00:00").toLocaleDateString("id-ID",{month:"short"})}</text>`).join("");const grids=[0,.25,.5,.75,1].map(n=>`<line class="gridline" x1="${p.l}" x2="${w-p.r}" y1="${y(max*n)}" y2="${y(max*n)}"/>`).join("");$("trendChart").innerHTML=d.length?`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Tren pemberitaan dan kasus unik">${grids}<path d="${line("news")}" fill="none" stroke="#f97316" stroke-width="3"/><path d="${line("cases")}" fill="none" stroke="#173a52" stroke-width="2.5" stroke-dasharray="5 4"/>${labels}</svg>`:'<div class="empty" style="padding:70px 0">Belum ada data tren.</div>'}
+    function renderBars(){const d=top(state.filtered,"isu_ham"),max=Math.max(1,...d.map(x=>x[1]));$("issueBars").innerHTML=d.map(([n,c])=>`<div class="bar-row"><label title="${esc(n)}">${esc(n)}</label><div class="track"><div class="fill" style="width:${c/max*100}%"></div></div><b>${c}</b></div>`).join("")||'<div class="count">Belum ada data.</div>'}
+    function renderRank(id,key){$(id).innerHTML=top(state.filtered,key).map(([n,c],i)=>`<li><i>${i+1}</i><span title="${esc(n)}">${esc(n)}</span><b>${c}</b></li>`).join("")||'<li>Belum ada data.</li>'}
+    function render(){renderStats();renderTable();renderTrend();renderBars();renderRank("provinceRank","provinsi");renderRank("mediaRank","media");}
+    function setData(records,mode){state.records=records;state.mode=mode;state.period="all";$("modePill").textContent=mode==="demo"?"MODE DEMONSTRASI":"DATA IMPOR AKTIF";$("modePill").className="pill "+(mode==="demo"?"demo":"live");$("notice").hidden=mode!=="demo";$("demoBtn").hidden=mode==="demo";populate();const l=latest();$("latestDate").textContent=l?formatDate(l.toISOString().slice(0,10)):"—";resetFilters();}
+    function resetFilters(){["search"].forEach(id=>$(id).value="");["province","sector","issue","verification"].forEach(id=>$(id).value="all");state.period="all";document.querySelectorAll(".chip").forEach(b=>b.classList.toggle("active",b.dataset.days==="all"));apply();}
+    async function init(){
+      const stored=localStorage.getItem(STORAGE_KEY);if(stored){try{const r=JSON.parse(stored);if(Array.isArray(r)&&r.length){setData(r,"imported");return}}catch{localStorage.removeItem(STORAGE_KEY)}}
+      try{const res=await fetch(DATA_URL,{cache:"no-store"});if(!res.ok)throw 0;const r=toRecords(await res.text());if(!r.length)throw 0;setData(r,"imported");}
+      catch{setData(toRecords(SAMPLE_CSV),"demo")}
+    }
+    $("importBtn").onclick=()=>$("fileInput").click();$("fileInput").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const r=toRecords(await f.text());if(!r.length)throw Error("CSV tidak berisi data valid.");localStorage.setItem(STORAGE_KEY,JSON.stringify(r));setData(r,"imported");alert(r.length+" baris berhasil dimuat. Data tersimpan di browser ini.");}catch(err){alert(err.message||"CSV tidak dapat dibaca.")}e.target.value=""};
+    $("templateBtn").onclick=()=>download("template-data-pemantauan-psn.csv",csv([{id_kasus:"K-001",tanggal_kejadian:"2026-08-01",tanggal_terbit:"2026-08-02",nama_psn:"Nama proyek",sektor:"Infrastruktur",provinsi:"Nama provinsi",kabupaten_kota:"Nama kabupaten/kota",isu_ham:"Konflik lahan",kelompok_terdampak:"Warga setempat",aktor_disebut:"Instansi/aktor",status_verifikasi:"Perlu verifikasi",tingkat_urgensi:"Sedang",judul_berita:"Ganti dengan judul artikel",media:"Nama media",tautan:"https://contoh.id/artikel",ringkasan:"Ringkasan singkat."}]));
+    $("exportBtn").onclick=()=>download("hasil-filter-pemantauan-psn.csv",csv(state.filtered));$("resetBtn").onclick=resetFilters;$("demoBtn").onclick=()=>{localStorage.removeItem(STORAGE_KEY);setData(toRecords(SAMPLE_CSV),"demo")};
+    $("search").oninput=apply;["province","sector","issue","verification"].forEach(id=>$(id).onchange=apply);document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{state.period=b.dataset.days;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===b));apply()});
+    $("prevBtn").onclick=()=>{state.page--;renderTable()};$("nextBtn").onclick=()=>{state.page++;renderTable()};
+    init();
+  </script>
+</body>
+</html>
